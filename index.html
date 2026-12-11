@@ -88,6 +88,14 @@
   targetEl.textContent = target;
   goEl.href = target;
 
+  document.getElementById("edit").addEventListener("click", function () {
+    var value = prompt("Server address (for example http://91.205.146.95:8080/)", target);
+    if (value) {
+      localStorage.setItem(KEY, normalise(value));
+      location.reload();
+    }
+  });
+
   var stay = new URLSearchParams(location.search).has("stay");
   if (stay) {
     document.querySelector("h1").textContent = "Server link";
@@ -110,14 +118,6 @@
       location.replace(target);
     }
   }, 1000);
-
-  document.getElementById("edit").addEventListener("click", function () {
-    var value = prompt("Server address (for example http://91.205.146.95:8080/)", target);
-    if (value) {
-      localStorage.setItem(KEY, normalise(value));
-      location.reload();
-    }
-  });
 })();
 </script>
 </body>
