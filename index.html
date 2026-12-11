@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhiteIpSEvee — opening your server…</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: #e8eefc; background: #070b14; padding: 24px;
+    background-image:
+      radial-gradient(55vw 55vw at 10% -10%, rgba(79,140,255,.22), transparent 60%),
+      radial-gradient(45vw 45vw at 110% 10%, rgba(56,225,176,.16), transparent 60%);
+  }
+  .card {
+    width: min(560px, 100%); background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.1); border-radius: 18px;
+    padding: 30px; backdrop-filter: blur(12px);
+  }
+  .brand { font-weight: 700; letter-spacing: .3px; margin-bottom: 18px; }
+  .brand span { color: #38e1b0; margin-right: 6px; }
+  h1 { font-size: 1.55rem; margin: 0 0 10px; }
+  p { color: #94a3b8; line-height: 1.6; margin: 0 0 14px; }
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; color: #cfe0ff; }
+  .big { font-size: 2.2rem; font-weight: 700; color: #fff; }
+  .bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin: 18px 0 22px; }
+  .bar > i { display: block; height: 100%; width: 0; border-radius: inherit;
+    background: linear-gradient(90deg, #4f8cff, #38e1b0); transition: width .9s linear; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .btn {
+    padding: 11px 17px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.05); color: #e8eefc; font: inherit; text-decoration: none;
+    cursor: pointer;
+  }
+  .btn.primary { background: linear-gradient(135deg, #4f8cff, #6b6bff); border-color: transparent; font-weight: 600; }
+  details { border-top: 1px solid rgba(255,255,255,.08); padding-top: 14px; }
+  summary { cursor: pointer; color: #cbd5e1; }
+  ul { color: #94a3b8; line-height: 1.7; padding-left: 20px; margin: 10px 0 0; }
+  code { font-family: Consolas, monospace; color: #cfe0ff; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand"><span>◈</span> WhiteIpSEvee</div>
+    <h1>Connecting to your server</h1>
+    <p>Redirecting to <span id="target" class="mono"></span> in
+       <span class="big" id="count">3</span>s.</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="actions">
+      <a id="go" class="btn primary" href="http://91.205.146.95:8080/">Open now</a>
+      <button id="edit" class="btn" type="button">Change address</button>
+    </div>
+    <details>
+      <summary>Not loading?</summary>
+      <ul>
+        <li>Run <code>start.bat</code> on the PC.</li>
+        <li>Router: forward TCP <code>8080</code> to <code>192.168.1.104</code>.</li>
+        <li>Windows Firewall: allow TCP <code>8080</code> (GUI button).</li>
+        <li>The GitHub page is only a launcher — the site itself is served by the PC.</li>
+      </ul>
+    </details>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "wip_target";
+  var DEFAULT = "http://91.205.146.95:8080/";
+  var COUNTDOWN = 3;
+
+  function normalise(value) {
+    value = (value || "").trim();
+    if (!value) return DEFAULT;
+    if (!/^https?:\/\//i.test(value)) value = "http://" + value;
+    if (value.charAt(value.length - 1) !== "/") value += "/";
+    return value;
+  }
+
+  var target = normalise(localStorage.getItem(KEY));
+  var targetEl = document.getElementById("target");
+  var goEl = document.getElementById("go");
+  var countEl = document.getElementById("count");
+  var barEl = document.getElementById("bar");
+
+  targetEl.textContent = target;
+  goEl.href = target;
+
+  var stay = new URLSearchParams(location.search).has("stay");
+  if (stay) {
+    document.querySelector("h1").textContent = "Server link";
+    countEl.textContent = "";
+    countEl.parentNode.textContent = "Auto-redirect is disabled (stay=1).";
+    barEl.style.width = "100%";
+    return;
+  }
+
+  var left = COUNTDOWN;
+  countEl.textContent = left;
+  barEl.style.width = "0%";
+
+  var timer = setInterval(function () {
+    left -= 1;
+    countEl.textContent = Math.max(left, 0);
+    barEl.style.width = ((COUNTDOWN - Math.max(left, 0)) / COUNTDOWN * 100) + "%";
+    if (left <= 0) {
+      clearInterval(timer);
+      location.replace(target);
+    }
+  }, 1000);
+
+  document.getElementById("edit").addEventListener("click", function () {
+    var value = prompt("Server address (for example http://91.205.146.95:8080/)", target);
+    if (value) {
+      localStorage.setItem(KEY, normalise(value));
+      location.reload();
+    }
+  });
+})();
+</script>
+</body>
+</html>
